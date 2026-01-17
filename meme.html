@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🔥 Viral Meme Generator</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Impact&display=swap');
+
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: linear-gradient(-45deg, #ff6b6b, #f7d794, #1dd1a1, #5f27cd);
+    background-size: 400% 400%;
+    animation: gradientBG 15s ease infinite;
+    height: 100vh;
+    padding: 20px;
+  }
+
+  @keyframes gradientBG {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  h1 { color: white; text-shadow: 2px 2px #000; }
+
+  .controls {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 400px;
+    width: 100%;
+    margin-top: 10px;
+  }
+
+  input, select, button {
+    padding: 10px;
+    font-size: 16px;
+    border-radius: 8px;
+    border: none;
+    outline: none;
+  }
+
+  button {
+    background: #ff4444;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+  button:hover { transform: scale(1.05); }
+
+  canvas {
+    margin-top: 20px;
+    border: 3px solid #fff;
+    max-width: 100%;
+  }
+</style>
+</head>
+<body>
+
+<h1>🔥 Meme Generator 🔥</h1>
+
+<div class="controls">
+  <input type="file" id="imageInput" accept="image/*">
+  <input type="text" id="topText" placeholder="Top text">
+  <input type="text" id="bottomText" placeholder="Bottom text">
+  <label>Text Color: <input type="color" id="textColor" value="#FFFFFF"></label>
+  <label>Font: 
+    <select id="fontSelect">
+      <option value="Impact">Impact</option>
+      <option value="Arial">Arial</option>
+      <option value="Comic Sans MS">Comic Sans</option>
+      <option value="Verdana">Verdana</option>
+    </select>
+  </label>
+  <button id="downloadBtn">Download Meme</button>
+</div>
+
+<canvas id="memeCanvas" width="500" height="500"></canvas>
+
+<script>
+const canvas = document.getElementById('memeCanvas');
+const ctx = canvas.getContext('2d');
+let image = new Image();
+let topText = '';
+let bottomText = '';
+let textColor = '#FFFFFF';
+let fontFamily = 'Impact';
+
+// Draw meme function
+function drawMeme() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  if(image.src){
+    const scale = Math.min(canvas.width / image.width, canvas.height / image.height);
+    const x = (canvas.width/2) - (image.width/2) * scale;
+    const y = (canvas.height/2) - (image.height/2) * scale;
+    ctx.drawImage(image, x, y, image.width*scale, image.height*scale);
+  }
+
+  ctx.fillStyle = textColor;
+  ctx.strokeStyle = 'black';
+  ctx.lineWidth = 4;
+  ctx.textAlign = 'center';
+  ctx.font = `bold 40px ${fontFamily}`;
+
+  // Top text
+  if(topText){
+    ctx.textBaseline = 'top';
+    ctx.fillText(topText.toUpperCase(), canvas.width/2, 10);
+    ctx.strokeText(topText.toUpperCase(), canvas.width/2, 10);
+  }
+
+  // Bottom text
+  if(bottomText){
+    ctx.textBaseline = 'bottom';
+    ctx.fillText(bottomText.toUpperCase(), canvas.width/2, canvas.height - 10);
+    ctx.strokeText(bottomText.toUpperCase(), canvas.width/2, canvas.height - 10);
+  }
+}
+
+// Image upload
+document.getElementById('imageInput').addEventListener('change', function(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(evt){
+    image.src = evt.target.result;
+    image.onload = drawMeme;
+  };
+  reader.readAsDataURL(file);
+});
+
+// Inputs
+document.getElementById('topText').addEventListener('input', e => { topText = e.target.value; drawMeme(); });
+document.getElementById('bottomText').addEventListener('input', e => { bottomText = e.target.value; drawMeme(); });
+document.getElementById('textColor').addEventListener('input', e => { textColor = e.target.value; drawMeme(); });
+document.getElementById('fontSelect').addEventListener('change', e => { fontFamily = e.target.value; drawMeme(); });
+
+// Download with confetti
+document.getElementById('downloadBtn').addEventListener('click', () => {
+  drawMeme(); // make sure latest text is drawn
+  const link = document.createElement('a');
+  link.download = 'meme.png';
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+  launchConfetti();
+});
+
+// Simple confetti effect
+function launchConfetti() {
+  for(let i=0;i<50;i++){
+    const confetti = document.createElement('div');
+    confetti.style.position='absolute';
+    confetti.style.width='10px';
+    confetti.style.height='10px';
+    confetti.style.background=`hsl(${Math.random()*360},80%,60%)`;
+    confetti.style.left=Math.random()*window.innerWidth+'px';
+    confetti.style.top='0px';
+    confetti.style.opacity='0.8';
+    confetti.style.borderRadius='50%';
+    document.body.appendChild(confetti);
+    let top=0;
+    const fall = setInterval(()=>{
+      top+=5+Math.random()*5;
+      confetti.style.top = top+'px';
+      confetti.style.transform = `rotate(${top*5}deg)`;
+      if(top>window.innerHeight){ confetti.remove(); clearInterval(fall); }
+    },20);
+  }
+}
+</script>
+
+</body>
+</html>
